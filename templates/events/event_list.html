@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}
+    FitConnect Events
+{% endblock %}
+
+{% block content %}
+    <section>
+        <h2>Upcoming Events</h2>
+        <p>Find fitness meetups and wellness events.</p>
+
+        {% if events %}
+            {% for event in events %}
+                <article>
+                    <h3>{{ event.title }}</h3>
+                    {% if user.is_authenticated %}
+    <form
+        method="post"
+        action="{% url 'events:toggle_rsvp' event.id %}"
+        class="rsvp-form"
+    >
+        {% csrf_token %}
+
+        {% if user in event.participants.all %}
+            <button type="submit" class="cancel-button">
+                Cancel RSVP
+            </button>
+        {% elif event.is_full %}
+            <button type="button" disabled>
+                Event Full
+            </button>
+        {% else %}
+            <button type="submit">
+                Join Event
+            </button>
+        {% endif %}
+    </form>
+{% else %}
+    <p>
+        <a href="{% url 'login' %}">
+            Log in to join this event
+        </a>
+    </p>
+{% endif %}
+
+                    <p>
+                        <strong>Description:</strong>
+                        {{ event.description }}
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ event.location }}
+                    </p>
+
+                    <p>
+                        <strong>Date:</strong>
+                        {{ event.date }}
+                    </p>
+
+                    <p>
+                        <strong>Organiser:</strong>
+                        {{ event.organiser.username }}
+                    </p>
+
+                    <p>
+                        <strong>Spaces remaining:</strong>
+                        {{ event.spaces_remaining }}
+                    </p>
+                </article>
+            {% endfor %}
+        {% else %}
+            <p>No upcoming events are currently available.</p>
+        {% endif %}
+    </section>
+{% endblock %}
