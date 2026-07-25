@@ -3,6 +3,7 @@ from .forms import EventForm, RegistrationForm
 from .models import Event
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 
 def register_event(request):
     if request.method == "POST":
@@ -67,9 +68,18 @@ def create_event(request):
 def toggle_rsvp(request, event_id):
     event = get_object_or_404(Event, id=event_id)
 
+    if request.method != "POST":
+        return redirect("events:event_list")
+
     if request.user in event.participants.all():
         event.participants.remove(request.user)
-    elif not event.is_full:
+        messages.success(request, "Your RSVP has been cancelled.")
+
+    elif event.is_full:
+        messages.error(request, "This event is full.")
+
+    else:
         event.participants.add(request.user)
+        messages.success(request, "You have joined the event.")
 
     return redirect("events:event_list")
