@@ -97,3 +97,17 @@ def toggle_rsvp(request, event_id):
         messages.success(request, "You have joined the event.")
 
     return redirect("events:event_list")
+
+@login_required
+def notification_list(request):
+    notifications = Notification.objects.filter(
+        recipient=request.user
+    ).order_by("-created_at")
+
+    return render(
+        request,
+        "events/notification_list.html",
+        {
+            "notifications": notifications,
+        },
+    )

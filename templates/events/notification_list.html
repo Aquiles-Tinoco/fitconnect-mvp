@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Notifications
+{% endblock %}
+
+{% block content %}
+
+<section>
+    <h2>Notifications</h2>
+
+    {% if notifications %}
+
+        {% for notification in notifications %}
+
+            <article class="notification">
+                <p>
+                    {{ notification.message }}
+                </p>
+
+                <small>
+                    {{ notification.created_at }}
+                </small>
+            </article>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>You have no notifications.</p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -13,5 +13,10 @@ urlpatterns = [
     "event/<int:event_id>/rsvp/",
     views.toggle_rsvp,
     name="toggle_rsvp",
+    
+),path(
+    "notifications/",
+    views.notification_list,
+    name="notification_list",
 ),
 ]
