@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import EventForm, RegistrationForm
-from .models import Event
+from .models import Event, Notification
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -73,6 +73,13 @@ def toggle_rsvp(request, event_id):
 
     if request.user in event.participants.all():
         event.participants.remove(request.user)
+
+        Notification.objects.create(
+            recipient=request.user,
+            event=event,
+            message=f"Your RSVP for '{event.title}' has been cancelled.",
+        )
+
         messages.success(request, "Your RSVP has been cancelled.")
 
     elif event.is_full:
@@ -80,6 +87,13 @@ def toggle_rsvp(request, event_id):
 
     else:
         event.participants.add(request.user)
+
+        Notification.objects.create(
+            recipient=request.user,
+            event=event,
+            message=f"You have joined '{event.title}'.",
+        )
+
         messages.success(request, "You have joined the event.")
 
     return redirect("events:event_list")

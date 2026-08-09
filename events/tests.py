@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.utils import timezone
 from django.urls import reverse
 
-from .models import Event
+from .models import Event, Notification
 
 
 class EventModelUnitTests(TestCase):
@@ -118,6 +118,50 @@ class RSVPIntegrationTests(TestCase):
             ).exists()
         )
         self.assertEqual(self.event.spaces_remaining, 1)
+
+    def test_joining_event_creates_notification(self):
+        """Joining an event should create an in-app notification."""
+
+        self.client.login(
+            username="participant",
+            password="TestPassword123",
+        )
+
+        self.client.post(self.rsvp_url)
+
+        notification = Notification.objects.filter(
+            recipient=self.participant,
+            event=self.event,
+        ).first()
+
+        self.assertIsNotNone(notification)
+        self.assertEqual(
+            notification.message,
+            "You have joined 'Running Club'.",
+        )
+    def test_cancelling_rsvp_creates_notification(self):
+        """Cancelling an RSVP should create an in-app notification."""
+
+        self.event.participants.add(self.participant)
+
+        self.client.login(
+            username="participant",
+            password="TestPassword123",
+        )
+
+        self.client.post(self.rsvp_url)
+
+        notification = Notification.objects.filter(
+            recipient=self.participant,
+            event=self.event,
+        ).first()
+
+        self.assertIsNotNone(notification)
+        self.assertEqual(
+            notification.message,
+            "Your RSVP for 'Running Club' has been cancelled.",
+        )
+    
 
     def test_logged_in_user_can_cancel_rsvp(self):
         """A second POST should cancel the existing RSVP."""
